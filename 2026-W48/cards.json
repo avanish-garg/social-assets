@@ -1,0 +1,54 @@
+[
+  {
+    "id": "milestone",
+    "kind": "stats",
+    "kicker": "Open source · Sep – Nov 2026",
+    "stats": [["38", "pull requests merged"], ["13", "open-source projects"]],
+    "title": "Bugs that don't crash. They just return the wrong answer.",
+    "items": ["Apache Airflow", "Celery", "Temporal (SDK + AI)", "Qdrant", "LanceDB", "MLflow",
+              "Docling", "Roboflow Supervision", "Composio", "Lago", "WhisperLive", "TruLens"],
+    "footer": "Starting: The Silent Bug Files"
+  },
+  {
+    "id": "case01-lancedb",
+    "kind": "case",
+    "kicker": "The Silent Bug Files · Case 01",
+    "project": "lancedb/lancedb",
+    "title": "The filter that forgot half its job",
+    "panels": [
+      {"label": "You wrote", "code": "where(lit(2) < col(\"id\") < lit(5))", "tone": "neutral"},
+      {"label": "Python ran", "code": "(lit(2) < col(\"id\")) and (col(\"id\") < lit(5))\n# bool(Expr) was always True, so `and`\n# returned only the right side:\ncol(\"id\") < lit(5)", "tone": "bad"},
+      {"label": "Result", "code": "ids 0, 1, 2, 3, 4    # expected: 3, 4", "tone": "bad"},
+      {"label": "After the fix", "code": "TypeError: The truth value of an Expr is ambiguous. ...\n# hint: combine with  &  |  ~", "tone": "good"}
+    ],
+    "footer": "Fixed & merged · lancedb/lancedb#4682"
+  },
+  {
+    "id": "case02-supervision",
+    "kind": "case",
+    "kicker": "The Silent Bug Files · Case 02",
+    "project": "roboflow/supervision",
+    "title": "When 70% of 90 isn't 63",
+    "panels": [
+      {"label": "The split", "code": "train_test_split(list(range(90)), train_ratio=0.7)", "tone": "neutral"},
+      {"label": "Under the hood", "code": ">>> 90 * 0.7\n62.99999999999999\n>>> int(90 * 0.7)    # int() floors\n62", "tone": "bad"},
+      {"label": "Before", "code": "(62, 28)    # one image switched teams", "tone": "bad"},
+      {"label": "After the fix", "code": "(63, 27)    # ratio read as Fraction(\"0.7\") = 7/10", "tone": "good"}
+    ],
+    "footer": "Fixed & merged · roboflow/supervision#2969"
+  },
+  {
+    "id": "case03-temporal",
+    "kind": "case",
+    "kicker": "The Silent Bug Files · Case 03",
+    "project": "temporalio/sdk-python",
+    "title": "The Lambda that kept a souvenir from every call",
+    "panels": [
+      {"label": "Every warm invocation", "code": "run_worker() -> configure()\n  -> new TracerProvider()\n  -> new BatchSpanProcessor()   # thread + gRPC channel", "tone": "neutral"},
+      {"label": "But OpenTelemetry", "code": "allows the global provider to be set once", "tone": "neutral"},
+      {"label": "Result", "code": "call 1    installed\ncall 2+   created, never installed, never shut down", "tone": "bad"},
+      {"label": "After the fix", "code": "one TracerProvider per process\n# a provider that loses the global slot is shut down", "tone": "good"}
+    ],
+    "footer": "Fixed & merged · temporalio/sdk-python#2041"
+  }
+]
