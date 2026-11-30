@@ -1,0 +1,32 @@
+[
+  {
+    "id": "case04-supervision",
+    "kind": "case",
+    "formats": ["linkedin"],
+    "kicker": "The Silent Bug Files · Case 04",
+    "project": "roboflow/supervision",
+    "title": "Three strangers, one giant box",
+    "panels": [
+      {"label": "You called", "code": "det.with_nmm(threshold=0.0)\n# 3 same-class boxes, none of them overlapping", "tone": "neutral"},
+      {"label": "The grouping asked", "code": "ious >= iou_threshold\n# disjoint boxes: IoU is 0, and 0 >= 0 is True", "tone": "bad"},
+      {"label": "Result", "code": "len(det.with_nms(threshold=0.0))  # 3\nlen(det.with_nmm(threshold=0.0))  # 1\n# one merged box: [0, 0, 210, 210]", "tone": "bad"},
+      {"label": "After the fix", "code": "(overlaps >= iou_threshold) & (overlaps > 0)\nlen(det.with_nmm(threshold=0.0))  # 3", "tone": "good"}
+    ],
+    "footer": "Fixed & merged · roboflow/supervision#2972"
+  },
+  {
+    "id": "case05-temporal",
+    "kind": "case",
+    "formats": ["linkedin"],
+    "kicker": "The Silent Bug Files · Case 05",
+    "project": "temporalio/sdk-python",
+    "title": "The bouncer who never checked an ID",
+    "panels": [
+      {"label": "You wrote", "code": "@my_update.validator\nasync def my_validator(self, _a: str):\n    ...", "tone": "neutral"},
+      {"label": "What actually ran", "code": "my_validator(...)    # called, never awaited\n# -> a coroutine, dropped", "tone": "bad"},
+      {"label": "Result", "code": "validation never ran\nevery update accepted (just a RuntimeWarning)", "tone": "bad"},
+      {"label": "After the fix", "code": "ValueError: Update validator must not be\nan async function\n# raised at class definition", "tone": "good"}
+    ],
+    "footer": "Fixed & merged · temporalio/sdk-python#2005"
+  }
+]
